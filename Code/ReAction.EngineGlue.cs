@@ -8,9 +8,9 @@ namespace ReActionPlugin
 {
 	public static partial class ReAction
 	{
-		[SkipHotload] static readonly CodeToStringDelegate CodeToString = typeof( Input ).Assembly.GetType( "Sandbox.Engine.KeyTranslation" ).GetMethod( "CodeToString", BindingFlags.Static | BindingFlags.NonPublic ).CreateDelegate<CodeToStringDelegate>();
-		[SkipHotload] static readonly GetKeyDisplayNameDelegate GetKeyDisplayName = typeof( Input ).Assembly.GetType( "Sandbox.Engine.KeyTranslation" ).GetMethod( "GetKeyDisplayName", BindingFlags.Static | BindingFlags.NonPublic ).CreateDelegate<GetKeyDisplayNameDelegate>();
-		[SkipHotload] static readonly StringToCodeDelegate StringToCode = typeof( Input ).Assembly.GetType( "Sandbox.Engine.KeyTranslation" ).GetMethod( "StringToButtonCode", BindingFlags.Static | BindingFlags.NonPublic ).CreateDelegate<StringToCodeDelegate>();
+		[SkipHotload] static readonly CodeToStringDelegate CodeToString = typeof( Sandbox.UI.Panel ).Assembly.GetType( "Sandbox.Engine.KeyTranslation" ).GetMethod( "CodeToString", BindingFlags.Static | BindingFlags.NonPublic ).CreateDelegate<CodeToStringDelegate>();
+		[SkipHotload] static readonly GetKeyDisplayNameDelegate GetKeyDisplayName = typeof( Sandbox.UI.Panel ).Assembly.GetType( "Sandbox.Engine.KeyTranslation" ).GetMethod( "GetKeyDisplayName", BindingFlags.Static | BindingFlags.NonPublic ).CreateDelegate<GetKeyDisplayNameDelegate>();
+		[SkipHotload] static readonly StringToCodeDelegate StringToCode = typeof( Sandbox.UI.Panel ).Assembly.GetType( "Sandbox.Engine.KeyTranslation" ).GetMethod( "StringToButtonCode", BindingFlags.Static | BindingFlags.NonPublic ).CreateDelegate<StringToCodeDelegate>();
 
 		/// <summary>
 		/// Gets the internal engine name for the key
@@ -74,10 +74,10 @@ namespace ReActionPlugin
 						return nint.Zero;
 					}
 
-					//On linux, if you try to find the SDL3 library via Process.GetCurrentProcess().Modules, and then get its BaseAddress, it'll return an invalid address (that changes everytime)
+					//On linux, if you try to find the SDL3 library via Process.GetCurrentProcess().Modules, and then get its BaseAddress, it'll return an invalid address (which changes everytime)
 					//I guess this is the safest way to do it, probably fastest too
 					//I wish there was a nice and cool Application.MainFolder or some shit
-					//that way I wouldn't have to get fucking typeof(Application.Assembly.Location)
+					//that way I wouldn't have to get fucking typeof(Application).Assembly.Location
 					field = NativeLibrary.Load( Path.Combine( Path.GetDirectoryName( typeof( Application ).Assembly.Location ), "..", nativeFolder, sdlName ) );
 				}
 

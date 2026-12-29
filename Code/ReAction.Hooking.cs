@@ -20,9 +20,9 @@ namespace ReActionPlugin
 
 		delegate void DoubleTrouble( OnKeyDelegate originalMethod, ButtonCode scanButtonCode, ButtonCode keyButtonCode, bool down, bool repeat );
 
-		delegate void OnMouseDelegate( ButtonCode button, bool down );
+		delegate void OnMouseDelegate( ButtonCode button, bool down, int clicks = 1 );
 
-		delegate void MoubleBrouble( OnMouseDelegate originalMethod, ButtonCode button, bool down );
+		delegate void MoubleBrouble( OnMouseDelegate originalMethod, ButtonCode button, bool down, int clicks = 1 );
 
 		delegate void OnControllerAxisDelegate( int deviceId, ControllerAxis axis, int value );
 
@@ -40,9 +40,9 @@ namespace ReActionPlugin
 
 		delegate void SuperAwesomeReallyDescriptDelegateName( OnControllerDisconnectedDelegate originalMethod, int joystickId );
 
-		delegate void OnMouseWheelDelegate( float x, float y );
+		delegate void OnMouseWheelDelegate( float x, float y, int ticksX, int ticksY );
 
-		delegate void OnMouseBallIGuessYeahBecauseItWasAWheelNowItsABallItMakesSenseIThink( OnMouseWheelDelegate originalMethod, float x, float y );
+		delegate void OnMouseBallIGuessYeahBecauseItWasAWheelNowItsABallItMakesSenseIThink( OnMouseWheelDelegate originalMethod, float x, float y, int ticksX, int ticksY );
 
 		[SkipHotload] static object onKey_Hook;
 
@@ -131,16 +131,19 @@ namespace ReActionPlugin
 			originalMethod( scanButtonCode, keyButtonCode, down, repeat );
 		}
 
-		static void ReActionOnMouseButtonHook( OnMouseDelegate originalMethod, ButtonCode button, bool down )
+		static void ReActionOnMouseButtonHook( OnMouseDelegate originalMethod, ButtonCode button, bool down, int clicks = 1 )
 		{
-			OnGameButton( button, down );
+			for (int i = 0; i < clicks; i++ )
+			{
+				OnGameButton( button, down);
+			}
 
-			originalMethod( button, down );
+			originalMethod( button, down, clicks );
 		}
 
-		static void ReActionOnMouseWheelHook( OnMouseWheelDelegate originalMethod, float x, float y )
+		static void ReActionOnMouseWheelHook( OnMouseWheelDelegate originalMethod, float x, float y, int ticksX, int ticksY )
 		{
-			if ( y != 0 )
+			if ( ticksY != 0 )
 			{
 				//idk why I do this to myself
 				OnGameButton( ButtonCode.MouseWheelUp + (int)Unsafe.BitCast<bool, byte>( y < 0 ), true );
@@ -158,7 +161,7 @@ namespace ReActionPlugin
 				}*/
 			}
 
-			if ( x != 0 )
+			if ( ticksX != 0 )
 			{
 				OnGameButton( ButtonCode.MouseWheelLeft + (int)Unsafe.BitCast<bool, byte>( x > 0 ), true );
 				OnGameButton( ButtonCode.MouseWheelLeft + (int)Unsafe.BitCast<bool, byte>( x > 0 ), false );
@@ -175,7 +178,7 @@ namespace ReActionPlugin
 				}*/
 			}
 
-			originalMethod( x, y );
+			originalMethod( x, y, ticksX, ticksY );
 		}
 
 		static void ReActionOnControllerAxisHook( OnControllerAxisDelegate originalMethod, int deviceId, ControllerAxis axis, int value )
